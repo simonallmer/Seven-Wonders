@@ -561,7 +561,7 @@ function bindUI() {
     $('#card-play').onclick = activate;
     $('#intro-enter').onclick = begin;
     if ($('#arcade')) { $('#arcade-close').onclick = closeArcade; $('#arcade').onclick = (e) => { if (e.target.id === 'arcade') closeArcade(); }; }
-    if (DEMO) { document.body.classList.add('demo'); document.title = 'Seven Wonders · Demo'; }
+    if (DEMO) { document.body.classList.add('demo'); document.title = 'Seven Wonders · Free Play'; }
 
     addEventListener('keydown', (e) => {
         if (e.metaKey || e.ctrlKey || e.altKey) return;

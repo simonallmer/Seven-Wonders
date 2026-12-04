@@ -1,5 +1,6 @@
 #!/bin/bash
 # Builds the demo edition into "Seven Wonders Demo/" (its own git checkout of Seven-Wonders-Demo, ignored here).
+# Players see it as "Free Play"; the folder, repo and DEMO flag keep their old names so links and deploys don't break.
 # Run it after every change to the game, then commit and push both folders.
 #   demo = this folder as it stands, with src/edition.js set to DEMO = true,
 #          and the matches and computer players of the New Wonders taken out (their miniatures stay).
@@ -27,12 +28,12 @@ done
 
 printf '.DS_Store\n' > "$OUT/.gitignore"
 cat > "$OUT/README.md" <<'TXT'
-# Seven Wonders · Demo
+# Seven Wonders · Free Play
 
-The demo of Seven Wonders by Simon Allmer: all seven Old Wonders, two players, the computer at its easy level, no time limit.
+Free Play of Seven Wonders by Simon Allmer: all seven Old Wonders, two players, the computer at its easy level, no time limit.
 The New Seven Wonders, four-player games and the stronger computer players are part of Arcade:
 [About Arcade](https://simonallmer.com/aboutarcade) · [Subscribe](https://simonallmer.com/subscribe)
 
 This folder is generated from the full game by `make-demo.sh`. Do not edit it by hand.
 TXT
-echo "Demo built in: $OUT"
+echo "Free Play built in: $OUT"
