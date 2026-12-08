@@ -224,9 +224,11 @@ export class PalaceWorld {
             plate.position.set(0, 0.06, out * 0.86); plate.rotation.y = out > 0 ? 0 : Math.PI; plate.rotateX(-0.9); g.add(plate);
             shadowed(g);
             this.scene.add(g);
-            // generous invisible target for the pointer
-            const hit = new THREE.Mesh(new THREE.CylinderGeometry(0.7, 0.7, 1.4, 10), new THREE.MeshBasicMaterial({ visible: false }));
-            hit.position.set(p.x, this.clothY + 0.7, p.z); hit.userData.pick = { type: 'wonder', index: i };
+            // generous invisible target for the pointer — reaches below the tabletop so flat
+            // miniatures (the stepped Pyramid, seen almost edge-on) stay tappable right where
+            // they sit, not only in the empty air above them
+            const hit = new THREE.Mesh(new THREE.CylinderGeometry(0.75, 0.75, 2.1, 12), new THREE.MeshBasicMaterial({ visible: false }));
+            hit.position.set(p.x, this.clothY + 0.65, p.z); hit.userData.pick = { type: 'wonder', index: i };
             this.scene.add(hit); this.pickables.push(hit);
             this.wonders.push({ group: g, holder, out, pos: new THREE.Vector3(p.x, this.clothY + 0.05, p.z), plateTex: tex });
         });
