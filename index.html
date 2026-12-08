@@ -20,6 +20,16 @@
         <a id="sa" href="https://simonallmer.com" title="simonallmer.com"><img src="assets/SALogo.png" alt="Simon Allmer"></a>
         <div id="brand">Seven Wonders<small>Free Play</small></div>
 
+        <!-- home screen: language of the hall (the name Seven Wonders is the same in every tongue) -->
+        <nav id="langbar" aria-label="Language">
+            <button data-lang="en" class="active">EN</button>
+            <button data-lang="fr">FR</button>
+            <button data-lang="de">DE</button>
+            <button data-lang="it">IT</button>
+            <button data-lang="es">ES</button>
+            <small id="lang-note" aria-live="polite"></small>
+        </nav>
+
         <!-- top right: who is playing -->
         <aside id="panel">
             <div class="seg" id="players-seg" role="group" aria-label="Number of players">
@@ -113,9 +123,37 @@
             </div>
         </div>
 
+        <div id="about" class="overlay" hidden>
+            <article class="papyrus about">
+                <button class="close" id="about-close" aria-label="Close">×</button>
+                <img src="assets/SevenWondersSymbol.svg" alt="" class="sigil">
+                <h2>Seven Wonders</h2>
+                <p class="note">A Series of Architectural Strategy</p>
+                <p>Seven Wonders has been conceived and cultivated by Simon Allmer since 2020: a growing cabinet of strategy games, each raised upon one of the great works of building. Every game stands entire and independent — yet all are cut from one grammar of movement, so that the hand which has learned one wonder finds the next already half-familiar. The visitor is warmly invited to walk the hall, take up whichever wonder draws the eye, and play.</p>
+                <h3>Free Play &amp; Arcade</h3>
+                <table class="ledger">
+                    <thead><tr><th scope="col"></th><th scope="col">Free&nbsp;Play</th><th scope="col">Arcade</th></tr></thead>
+                    <tbody>
+                        <tr><td>The Seven Wonders <small>Pyramid · Gardens · Temple · Statue · Mausoleum · Colossus · Pharos</small></td><td class="y">✓</td><td class="y">✓</td></tr>
+                        <tr><td>The New Seven Wonders <small>Great Wall · Cathedral · Skyscraper · more to come</small></td><td class="n">✗</td><td class="y">✓</td></tr>
+                        <tr><td>Four-Player Mode</td><td class="n">✗</td><td class="y">✓</td></tr>
+                        <tr><td>Easy opponent</td><td class="y">✓</td><td class="y">✓</td></tr>
+                        <tr><td>Medium &amp; Hard opponents</td><td class="n">✗</td><td class="y">✓</td></tr>
+                    </tbody>
+                </table>
+                <p class="note">Admission to Free Play is free; Arcade opens the whole hall.</p>
+                <a class="back-sa" href="https://simonallmer.com">← Simon Allmer</a>
+            </article>
+        </div>
+
         <div id="intro">
             <h1>Seven Wonders</h1>
             <button id="intro-enter" disabled>Preparing the hall…</button>
+            <div id="intro-foot">
+                <button id="intro-about" class="link">About</button>
+                <span class="dot" aria-hidden="true">·</span>
+                <button id="intro-quality" class="link" aria-pressed="false">Graphics: High</button>
+            </div>
             <small>© 2020–2026 Simon Allmer Entertainment</small>
         </div>
     </div>

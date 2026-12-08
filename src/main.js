@@ -39,7 +39,7 @@ const smooth = (k, a, b) => THREE.MathUtils.smoothstep(k, a, b);
 const SEAT_TYPES = DEMO ? ['human', 'easy'] : ['human', 'easy', 'medium', 'hard'];
 const SEAT_LABEL = { human: 'Human', easy: 'CPU · Easy', medium: 'CPU · Medium', hard: 'CPU · Hard' };
 const settings = Object.assign(
-    { players: 2, seats: [{ type: 'human' }, { type: 'medium' }, { type: 'medium' }, { type: 'medium' }], light: 'live', focus: 0, menuClosed: true },
+    { players: 2, seats: [{ type: 'human' }, { type: 'medium' }, { type: 'medium' }, { type: 'medium' }], light: 'live', focus: 0, menuClosed: true, lang: 'en', quality: 'high' },
     JSON.parse(localStorage.getItem('sw.v2') || '{}'));
 const save = () => localStorage.setItem('sw.v2', JSON.stringify(settings));
 if (DEMO) { // the demo: two players, and the computer plays at its easy level
@@ -427,6 +427,45 @@ function openKeywords(id = state === 'game' ? cur.id : focusId()) {
 }
 function closeKeywords(sound = true) { const box = $('#keywords'); if (box && !box.hidden) { box.hidden = true; if (sound) sfx('paper'); } }
 
+// the About of the series, reachable from the home screen
+function openAbout() { const b = $('#about'); if (!b || !b.hidden) return; sfx('paper'); b.hidden = false; const art = $('#about article'); art.scrollTop = 0; paperBar(art); }
+function closeAbout(sound = true) { const b = $('#about'); if (b && !b.hidden) { b.hidden = true; if (sound) sfx('paper'); } }
+
+// the hall speaks English for now; the other tongues are on their way
+const LANG_NAMES = { fr: 'Français', de: 'Deutsch', it: 'Italiano', es: 'Español' };
+let langNoteT = 0;
+function setLang(code) {
+    const bar = $('#langbar'); if (!bar) return;
+    sfx('tick');
+    if (code === 'en') {
+        settings.lang = 'en'; save();
+        bar.querySelectorAll('button').forEach((b) => b.classList.toggle('active', b.dataset.lang === 'en'));
+        const note = $('#lang-note'); if (note) note.classList.remove('show');
+        return;
+    }
+    // not translated yet: show the name of the coming tongue, then settle back on English
+    bar.querySelectorAll('button').forEach((b) => b.classList.toggle('active', b.dataset.lang === code));
+    const note = $('#lang-note');
+    if (note) { note.textContent = LANG_NAMES[code] + ' — coming soon'; note.classList.add('show'); }
+    clearTimeout(langNoteT);
+    langNoteT = setTimeout(() => {
+        bar.querySelectorAll('button').forEach((b) => b.classList.toggle('active', b.dataset.lang === 'en'));
+        if (note) note.classList.remove('show');
+    }, 1800);
+}
+
+// graphics: High for a capable machine, Low for a slow one (smaller resolution, no bloom).
+// This also sets the floor the automatic slow-machine step-down works from.
+function applyQuality() {
+    const low = settings.quality === 'low';
+    renderer.setPixelRatio(Math.min(devicePixelRatio || 1, low ? 1 : 1.75));
+    R.bloom.enabled = !low;
+    perf.level = low ? 2 : 0;
+    R.resize();
+    const b = $('#intro-quality');
+    if (b) { b.textContent = 'Graphics: ' + (low ? 'Low' : 'High'); b.setAttribute('aria-pressed', String(low)); }
+}
+
 // ------------------------------------------------------------------ the walk around the table
 const CAM_R = 1.15 + 3.3, CAM_Y = 1.66, LOOK_Y = 1.5;
 let sCam = wonderS(settings.focus), introK = params.has('skip') ? 1 : 0, travelling = false;
@@ -563,9 +602,20 @@ function bindUI() {
     if ($('#arcade')) { $('#arcade-close').onclick = closeArcade; $('#arcade').onclick = (e) => { if (e.target.id === 'arcade') closeArcade(); }; }
     if (DEMO) { document.body.classList.add('demo'); document.title = 'Seven Wonders · Free Play'; }
 
+    // home screen: About, graphics and language
+    if ($('#about')) {
+        $('#intro-about').onclick = openAbout;
+        $('#about-close').onclick = () => closeAbout();
+        $('#about').onclick = (e) => { if (e.target.id === 'about') closeAbout(); };
+    }
+    if ($('#intro-quality')) $('#intro-quality').onclick = () => { settings.quality = settings.quality === 'low' ? 'high' : 'low'; save(); applyQuality(); sfx('tick'); };
+    if ($('#langbar')) $('#langbar').querySelectorAll('button').forEach((b) => { b.onclick = () => setLang(b.dataset.lang); });
+    applyQuality();
+
     addEventListener('keydown', (e) => {
         if (e.metaKey || e.ctrlKey || e.altKey) return;
         const k = e.key;
+        if (k === 'Escape' && $('#about') && !$('#about').hidden) { closeAbout(); return; }
         if (state === 'intro') { if ((k === 'Enter' || k === ' ') && !$('#intro-enter').disabled) begin(); return; }
         if (k === 'Escape' && $('#arcade') && !$('#arcade').hidden) { closeArcade(); return; }
         if (k === 'Escape') { if (!$('#rules').hidden) closeRules(); else if ($('#keywords') && !$('#keywords').hidden) closeKeywords(); else if (state === 'game') leaveGame(); return; }
