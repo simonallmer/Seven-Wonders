@@ -63,7 +63,7 @@ body.state-intro #players-seg, body.state-intro #seats { display: none; }
 #btn-recenter:hover { opacity: 1; transform: scale(1.06); }
 #btn-recenter svg { display: block; width: 30px; height: 30px; fill: none; stroke: var(--text); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 1px 8px rgba(0, 0, 0, 0.7)); }
 /* in the Exhibition the three lines fold away the panel and the card text; the arrows never move (they sit at the edges either way) so it is clear you can switch wonders */
-body.state-menu.menu-closed .card-body { opacity: 0; pointer-events: none; transform: translateY(16px); transition: opacity 0.4s, transform 0.4s; }
+body.state-menu.menu-closed .card-body, body.state-travel .card-body { opacity: 0; pointer-events: none; transform: translateY(16px); transition: opacity 0.4s, transform 0.4s; }
 body.state-menu.menu-closed #hint { opacity: 0; pointer-events: none; }
 body.menu-closed:is(.state-game, .state-menu, .state-intro) #panel { opacity: 0; pointer-events: none; transform: translateY(-8px); transition: opacity 0.25s, transform 0.25s; }
 .seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px; padding: 3px; border-radius: 10px; background: rgba(255, 255, 255, 0.06); }
@@ -236,12 +236,12 @@ body:not(.state-intro) #intro { opacity: 0; visibility: hidden; pointer-events: 
 
 /* ---------- language bar (home screen, top right) ---------- */
 #langbar { position: absolute; top: 18px; right: 58px; z-index: 6; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 1px; opacity: 0; visibility: hidden; transition: opacity 0.5s, visibility 0.5s; }
-body.state-intro #langbar { opacity: 1; visibility: visible; }
+/* on the home screen, and — Believe-style — in the hall or a game while the menu is open */
+body.state-intro #langbar,
+body:is(.state-menu, .state-game):not(.menu-closed) #langbar { opacity: 1; visibility: visible; }
 #langbar button { border: 0; background: none; padding: 5px 7px; font-family: var(--body); font-size: 13px; letter-spacing: 0.14em; color: var(--muted); border-radius: 4px; transition: color 0.2s; }
 #langbar button:hover { color: var(--text); }
 #langbar button.active { color: var(--gold); }
-#lang-note { flex-basis: 100%; text-align: right; margin-top: 4px; min-height: 1em; font-size: 11px; font-style: italic; letter-spacing: 0.06em; color: var(--muted); opacity: 0; transition: opacity 0.3s; }
-#lang-note.show { opacity: 1; }
 
 /* ---------- about ---------- */
 #about { z-index: 30; }

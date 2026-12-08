@@ -27,6 +27,7 @@ import { SkyscraperGame } from './skyscraper/game.js';
 import { CathedralWorld } from './cathedral/scene.js';
 import { CathedralGame } from './cathedral/game.js';
 import { WONDERS, ROMAN } from './wonders.js';
+import { UI, LANGS, RULES_TR, KEYWORDS_TR, WONDERS_TR } from './i18n.js';
 import { DEMO } from './edition.js';
 import { initAudio, sfx, setAmbience, setMuted, isMuted } from './audio.js';
 import { Tweens, ease } from './fx.js';
@@ -37,11 +38,23 @@ const smooth = (k, a, b) => THREE.MathUtils.smoothstep(k, a, b);
 
 // ------------------------------------------------------------------ settings
 const SEAT_TYPES = DEMO ? ['human', 'easy'] : ['human', 'easy', 'medium', 'hard'];
-const SEAT_LABEL = { human: 'Human', easy: 'CPU · Easy', medium: 'CPU · Medium', hard: 'CPU · Hard' };
 const settings = Object.assign(
-    { players: 2, seats: [{ type: 'human' }, { type: 'medium' }, { type: 'medium' }, { type: 'medium' }], light: 'live', focus: 0, menuClosed: true, lang: 'en', quality: 'high' },
+    { players: 2, seats: [{ type: 'human' }, { type: 'medium' }, { type: 'medium' }, { type: 'medium' }], light: 'live', focus: 0, menuClosed: true, lang: 'en', quality: 'low' },
     JSON.parse(localStorage.getItem('sw.v2') || '{}'));
 const save = () => localStorage.setItem('sw.v2', JSON.stringify(settings));
+
+// ------------------------------------------------------------------ the tongue of the hall (see i18n.js)
+// English is the authority (RULES below, KEYWORDS, wonders.js); the other tongues are additive and fall back to it.
+if (!LANGS.includes(settings.lang)) settings.lang = 'en';
+const L = () => settings.lang;
+const t = (k) => { const d = UI[L()]; return d && d[k] != null ? d[k] : (UI.en[k] != null ? UI.en[k] : k); };
+const tf = (k, v) => t(k).replace(/\{(\w+)\}/g, (_, n) => (v[n] != null ? v[n] : ''));
+const rulesTbl = () => (L() === 'en' ? RULES : (RULES_TR[L()] || RULES));
+const keywordsTbl = () => (L() === 'en' ? KEYWORDS : (KEYWORDS_TR[L()] || KEYWORDS));
+const seatLabel = (type) => t('seat.' + type);
+const colorName = (c) => t(['', 'color.white', 'color.black', 'color.red', 'color.blue'][c] || '');
+const wonderPlace = (w) => { const d = WONDERS_TR[L()] && WONDERS_TR[L()][w.id]; return d ? d.place : w.place; };
+const wonderLine = (w) => { const d = WONDERS_TR[L()] && WONDERS_TR[L()][w.id]; return d ? d.line : w.line; };
 if (DEMO) { // the demo: two players, and the computer plays at its easy level
     settings.players = 2;
     settings.seats.forEach((seat, i) => { if (seat.type !== 'easy' && !(i === 0 && seat.type === 'human')) seat.type = i ? 'easy' : 'human'; });
@@ -93,8 +106,16 @@ function updateDaylight() {
     if (envRT) envRT.dispose();
     envRT = pmrem.fromScene(envScene, 0, 0.1, 100);
     palace.scene.environment = envRT.texture;
-    for (const L of Object.values(live)) L.world.scene.environment = envRT.texture;
-    $('#btn-light').textContent = preset.id === 'live' ? `Live · ${String(Math.floor(hour)).padStart(2, '0')}:${String(Math.floor((hour % 1) * 60)).padStart(2, '0')}` : preset.label;
+    for (const E of Object.values(live)) E.world.scene.environment = envRT.texture;
+    refreshLight();
+}
+// the daylight button's label, in the chosen tongue (preset name, or Live · HH:MM)
+function refreshLight() {
+    const preset = LIGHT_PRESETS.find((p) => p.id === settings.light) || LIGHT_PRESETS[0];
+    const hour = preset.hour ?? (params.has('hour') ? parseFloat(params.get('hour')) : localHour());
+    $('#btn-light').textContent = preset.id === 'live'
+        ? `${t('light.live')} · ${String(Math.floor(hour)).padStart(2, '0')}:${String(Math.floor((hour % 1) * 60)).padStart(2, '0')}`
+        : t('light.' + preset.id);
 }
 
 // ------------------------------------------------------------------ HUD
@@ -174,28 +195,28 @@ function renderPanel() {
     document.querySelectorAll('#players-seg button').forEach((b) => {
         b.classList.toggle('on', +b.dataset.players === n);
         b.disabled = !def.players.includes(+b.dataset.players);
-        b.title = b.disabled ? 'This wonder is a game for two' : '';
-        if (DEMO && +b.dataset.players === 4) { b.disabled = false; b.classList.add('arcade'); b.title = 'Four players: unlocked with Arcade'; }
+        b.title = b.disabled ? t('panel.twoOnly') : '';
+        if (DEMO && +b.dataset.players === 4) { b.disabled = false; b.classList.add('arcade'); b.title = t('panel.fourArcade'); }
     });
     const order = def.order(n);
     $('#seats').innerHTML = order.map((c, i) => `
-        <li><span class="dot" style="background:${STONE_CSS[c]}"></span><span class="seat-name">${COLOR_NAMES[c]}</span>
-        <span class="seat-score"></span><button class="seat-type" data-seat="${i}" title="Change who plays ${COLOR_NAMES[c]}">${SEAT_LABEL[settings.seats[i].type]}</button></li>`).join('');
+        <li><span class="dot" style="background:${STONE_CSS[c]}"></span><span class="seat-name">${colorName(c)}</span>
+        <span class="seat-score"></span><button class="seat-type" data-seat="${i}" title="${tf('panel.changeSeat', { name: colorName(c) })}">${seatLabel(settings.seats[i].type)}</button></li>`).join('');
     $('#btn-sound').classList.toggle('off', isMuted());
     if (cur && cur.def === def && cur.game.state && cur.game.state.nPlayers === n) cur.game.refresh();
 }
 
 function renderCard() {
     const i = settings.focus, w = WONDERS[i];
-    $('#card-side').textContent = `${i < 7 ? 'The Old Wonders' : 'The New Wonders'} · ${ROMAN[i % 7]} of VII`;
+    $('#card-side').textContent = `${t(i < 7 ? 'card.old' : 'card.new')} · ${ROMAN[i % 7]} ${t('card.ofVII')}`;
     $('#card-name').textContent = w.name;
-    $('#card-place').textContent = w.place;
-    $('#card-line').textContent = w.line;
+    $('#card-place').textContent = wonderPlace(w);
+    $('#card-line').textContent = wonderLine(w);
     const btn = $('#card-play');
     const g = live[w.id] && live[w.id].game;
     const resume = w.playable && g && g.state && !g.over && g.state.ply > 0 && g.state.nPlayers === playersFor(GAMES[w.id]);
-    if (w.locked) $('#card-line').textContent = 'One of the New Seven Wonders. Unlocked with Arcade.';
-    btn.textContent = w.locked ? 'Unlock with Arcade' : w.playable ? (resume ? 'Resume' : 'Play') : 'Still in its crate';
+    if (w.locked) $('#card-line').textContent = t('card.lockedLine');
+    btn.textContent = w.locked ? t('card.unlock') : w.playable ? (resume ? t('card.resume') : t('card.play')) : t('card.crate');
     btn.classList.toggle('locked', !w.playable && !w.locked);
 }
 
@@ -370,14 +391,16 @@ const RULES = { pyramid: [
     ['h', 'The End'],
     ['VICTORY', 'The first player with seven stones in their High Garden wins.'],
 ] };
+let rulesOpenId = null, kwOpenId = null; // which papyrus is open, so a language switch can re-render it
 function openRules(id = state === 'game' ? cur.id : focusId()) {
     if (!$('#rules').hidden || !RULES[id]) return;
     closeKeywords(false);
     sfx('paper');
+    rulesOpenId = id; kwOpenId = null;
     $('#rules-title').textContent = WONDERS.find((w) => w.id === id).name;
     $('#rules-sigil').src = GAMES[id].sigil;
     const box = $('#rules-text'); box.innerHTML = '';
-    for (const [label, text] of RULES[id]) {
+    for (const [label, text] of rulesTbl()[id]) {
         if (label === 'h') { const h = document.createElement('h3'); h.textContent = text; box.append(h); continue; }
         const p = document.createElement('p');
         if (label) { const b = document.createElement('b'); b.textContent = label; p.append(b, ' '); }
@@ -387,7 +410,7 @@ function openRules(id = state === 'game' ? cur.id : focusId()) {
     $('#rules').hidden = false;
     $('#rules article').scrollTop = 0; paperBar($('#rules article'));
 }
-function closeRules(sound = true) { if (!$('#rules').hidden) { $('#rules').hidden = true; if (sound) sfx('paper'); } }
+function closeRules(sound = true) { if (!$('#rules').hidden) { $('#rules').hidden = true; rulesOpenId = null; if (sound) sfx('paper'); } }
 
 // the papers draw their own thin scroll line instead of the computer's scrollbar
 function paperBar(art) {
@@ -407,11 +430,13 @@ function openKeywords(id = state === 'game' ? cur.id : focusId()) {
     const box = $('#keywords'); if (!box || !box.hidden) return;
     closeRules(false);
     sfx('paper');
+    kwOpenId = id; rulesOpenId = null;
     const name = gameName(id);
+    const [pre, post] = t('keywords.note').split('{name}');
     $('#keywords-note').innerHTML = '';
-    $('#keywords-note').append('Many keywords carry across the series. Those of the ', Object.assign(document.createElement('b'), { textContent: name }), ' are marked.');
+    $('#keywords-note').append(pre || '', Object.assign(document.createElement('b'), { textContent: name }), post || '');
     const list = $('#keywords-list'); list.innerHTML = '';
-    for (const [section, rows] of KEYWORDS) {
+    for (const [section, rows] of keywordsTbl()) {
         const h = document.createElement('h3'); h.textContent = section; list.append(h);
         for (const [kw, desc, games] of rows) {
             const row = document.createElement('div'); row.className = 'kw' + (games.includes(id) ? ' mine' : '');
@@ -425,33 +450,40 @@ function openKeywords(id = state === 'game' ? cur.id : focusId()) {
     box.hidden = false;
     $('#keywords article').scrollTop = 0; paperBar($('#keywords article'));
 }
-function closeKeywords(sound = true) { const box = $('#keywords'); if (box && !box.hidden) { box.hidden = true; if (sound) sfx('paper'); } }
+function closeKeywords(sound = true) { const box = $('#keywords'); if (box && !box.hidden) { box.hidden = true; kwOpenId = null; if (sound) sfx('paper'); } }
 
 // the About of the series, reachable from the home screen
 function openAbout() { const b = $('#about'); if (!b || !b.hidden) return; sfx('paper'); b.hidden = false; const art = $('#about article'); art.scrollTop = 0; paperBar(art); }
 function closeAbout(sound = true) { const b = $('#about'); if (b && !b.hidden) { b.hidden = true; if (sound) sfx('paper'); } }
 
-// the hall speaks English for now; the other tongues are on their way
-const LANG_NAMES = { fr: 'Français', de: 'Deutsch', it: 'Italiano', es: 'Español' };
-let langNoteT = 0;
+// the intro's primary button changes text through boot; its current label lives here so a language switch can redraw it
+let enterKey = 'intro.enter.preparing';
+function refreshEnter() { const b = $('#intro-enter'); if (b) b.textContent = t(enterKey); }
+
+// lay the chosen tongue over every tagged element (text, title, aria), the meta description, the intro button and the language bar
+function applyI18n() {
+    document.querySelectorAll('[data-i18n]').forEach((el) => { el.textContent = t(el.dataset.i18n); });
+    document.querySelectorAll('[data-i18n-title]').forEach((el) => { el.title = t(el.dataset.i18nTitle); });
+    document.querySelectorAll('[data-i18n-aria]').forEach((el) => { el.setAttribute('aria-label', t(el.dataset.i18nAria)); });
+    const md = document.querySelector('meta[name="description"]'); if (md) md.content = t('meta.description');
+    const gb = $('#btn-graphics'); if (gb) gb.textContent = t(settings.quality === 'low' ? 'intro.quality.low' : 'intro.quality.high');
+    refreshEnter();
+    const bar = $('#langbar'); if (bar) bar.querySelectorAll('button').forEach((b) => b.classList.toggle('active', b.dataset.lang === settings.lang));
+}
+
+// switch the hall's tongue: the name "Seven Wonders" and the wonder names never change
 function setLang(code) {
-    const bar = $('#langbar'); if (!bar) return;
-    sfx('tick');
-    if (code === 'en') {
-        settings.lang = 'en'; save();
-        bar.querySelectorAll('button').forEach((b) => b.classList.toggle('active', b.dataset.lang === 'en'));
-        const note = $('#lang-note'); if (note) note.classList.remove('show');
-        return;
-    }
-    // not translated yet: show the name of the coming tongue, then settle back on English
-    bar.querySelectorAll('button').forEach((b) => b.classList.toggle('active', b.dataset.lang === code));
-    const note = $('#lang-note');
-    if (note) { note.textContent = LANG_NAMES[code] + ' — coming soon'; note.classList.add('show'); }
-    clearTimeout(langNoteT);
-    langNoteT = setTimeout(() => {
-        bar.querySelectorAll('button').forEach((b) => b.classList.toggle('active', b.dataset.lang === 'en'));
-        if (note) note.classList.remove('show');
-    }, 1800);
+    if (!LANGS.includes(code)) code = 'en';
+    const changed = settings.lang !== code;
+    settings.lang = code; save();
+    document.documentElement.lang = code;
+    applyI18n();
+    if (palace) { renderCard(); renderPanel(); }
+    refreshLight();
+    // redraw an open papyrus (rules / keywords) in the new tongue
+    if (rulesOpenId) { const id = rulesOpenId; $('#rules').hidden = true; rulesOpenId = null; openRules(id); }
+    if (kwOpenId) { const id = kwOpenId; $('#keywords').hidden = true; kwOpenId = null; openKeywords(id); }
+    if (changed) sfx('tick');
 }
 
 // graphics: High for a capable machine, Low for a slow one (smaller resolution, no bloom).
@@ -463,7 +495,7 @@ function applyQuality() {
     perf.level = low ? 2 : 0;
     R.resize();
     const b = $('#btn-graphics');
-    if (b) { b.textContent = 'Graphics: ' + (low ? 'Low' : 'High'); b.classList.toggle('off', low); }
+    if (b) { b.textContent = t(low ? 'intro.quality.low' : 'intro.quality.high'); b.classList.toggle('off', low); }
 }
 
 // ------------------------------------------------------------------ the walk around the table
@@ -574,7 +606,7 @@ function bindUI() {
         const i = e.target.dataset.seat; if (i === undefined) return;
         const seat = settings.seats[i];
         seat.type = SEAT_TYPES[(SEAT_TYPES.indexOf(seat.type) + 1) % SEAT_TYPES.length];
-        e.target.textContent = SEAT_LABEL[seat.type];
+        e.target.textContent = seatLabel(seat.type);
         save(); sfx('tick');
         if (cur.game.state) cur.game.seatsChanged();
     };
@@ -611,6 +643,8 @@ function bindUI() {
     if ($('#btn-graphics')) $('#btn-graphics').onclick = () => { settings.quality = settings.quality === 'low' ? 'high' : 'low'; save(); applyQuality(); sfx('tick'); };
     if ($('#langbar')) $('#langbar').querySelectorAll('button').forEach((b) => { b.onclick = () => setLang(b.dataset.lang); });
     applyQuality();
+    document.documentElement.lang = settings.lang;
+    applyI18n();
 
     addEventListener('keydown', (e) => {
         if (e.metaKey || e.ctrlKey || e.altKey) return;
@@ -804,7 +838,7 @@ async function boot() {
     renderer.compile(palace.scene, palace.camera);
     requestAnimationFrame(frame);
 
-    const btn = $('#intro-enter'); btn.disabled = false; btn.textContent = 'Enter the Exhibition';
+    const btn = $('#intro-enter'); btn.disabled = false; enterKey = 'intro.enter.ready'; btn.textContent = t(enterKey);
     // handle for the console and for automated checks: advance(seconds) steps the simulation at 30 fps
     window.sevenWonders = { settings, palace, live, get world() { return cur.world; }, get game() { return cur.game; }, enterGame, leaveGame, setFocus, openRules, closeRules, openKeywords, closeKeywords, R,
         advance(sec) { for (let i = 0; i < sec * 30; i++) tick(1 / 30, performance.now()); } };
@@ -813,5 +847,5 @@ async function boot() {
 
 boot().catch((err) => {
     console.error(err);
-    const btn = $('#intro-enter'); btn.textContent = 'This browser cannot open the hall (WebGL 2 is needed)';
+    const btn = $('#intro-enter'); enterKey = 'intro.enter.webgl'; btn.textContent = t(enterKey);
 });

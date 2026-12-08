@@ -18,54 +18,54 @@
 
     <div id="ui">
         <a id="sa" href="https://simonallmer.com" title="simonallmer.com"><img src="assets/SALogo.png" alt="Simon Allmer"></a>
-        <div id="brand">Seven Wonders<small>Free Play</small></div>
+        <div id="brand">Seven Wonders<small data-i18n="label.freeplay">Free Play</small></div>
 
-        <!-- home screen: language of the hall (the name Seven Wonders is the same in every tongue) -->
-        <nav id="langbar" aria-label="Language">
+        <!-- home screen and, with the menu open, the hall and a game: the language of the hall
+             (the name Seven Wonders is the same in every tongue) -->
+        <nav id="langbar" aria-label="Language" data-i18n-aria="aria.language">
             <button data-lang="en" class="active">EN</button>
             <button data-lang="fr">FR</button>
             <button data-lang="de">DE</button>
             <button data-lang="it">IT</button>
             <button data-lang="es">ES</button>
-            <small id="lang-note" aria-live="polite"></small>
         </nav>
 
         <!-- top right: who is playing -->
         <aside id="panel">
             <div class="seg" id="players-seg" role="group" aria-label="Number of players">
-                <button data-players="2">2 Players</button>
-                <button data-players="4">4 Players</button>
+                <button data-players="2" data-i18n="players.2">2 Players</button>
+                <button data-players="4" data-i18n="players.4">4 Players</button>
             </div>
             <ul id="seats"></ul>
             <div id="share" hidden></div>
             <div class="tools">
-                <button id="btn-sound" title="Sound (M)">Sound</button>
-                <button id="btn-light" title="Daylight follows your clock (L)">Live</button>
-                <button id="btn-graphics" title="Graphics quality — lower it on a slow machine">Graphics: High</button>
-                <button id="btn-keywords" class="menu-only" title="Keywords of the series (K)">Keywords</button>
-                <button id="btn-rules" class="game-only" title="Rules (R)">Rules</button>
-                <button id="btn-restart" class="game-only" title="Start again">Restart</button>
+                <button id="btn-sound" title="Sound (M)" data-i18n="tools.sound" data-i18n-title="title.sound">Sound</button>
+                <button id="btn-light" title="Daylight follows your clock (L)" data-i18n-title="title.light">Live</button>
+                <button id="btn-graphics" title="Graphics quality — lower it on a slow machine" data-i18n-title="title.graphics">Graphics: High</button>
+                <button id="btn-keywords" class="menu-only" title="Keywords of the series (K)" data-i18n="tools.keywords" data-i18n-title="title.keywords">Keywords</button>
+                <button id="btn-rules" class="game-only" title="Rules (R)" data-i18n="tools.rules" data-i18n-title="title.rules">Rules</button>
+                <button id="btn-restart" class="game-only" title="Start again" data-i18n="tools.restart" data-i18n-title="title.restart">Restart</button>
             </div>
         </aside>
 
         <!-- in a game: back to the exhibition, and the menu folded away behind three lines -->
         <div id="gamebar">
-            <button id="btn-leave" title="Back to the Exhibition (Esc)" aria-label="Back to the Exhibition">
+            <button id="btn-leave" title="Back to the Exhibition (Esc)" aria-label="Back to the Exhibition" data-i18n-title="title.leave" data-i18n-aria="aria.leave">
                 <svg viewBox="0 0 26 26" aria-hidden="true"><path d="M11 4H5v18h6M10 13h12M17 8l5 5-5 5"/></svg>
             </button>
-            <button id="btn-menu" title="Menu (Tab)" aria-label="Menu" aria-controls="panel">
+            <button id="btn-menu" title="Menu (Tab)" aria-label="Menu" aria-controls="panel" data-i18n-title="title.menu" data-i18n-aria="aria.menu">
                 <svg viewBox="0 0 26 26" aria-hidden="true"><path d="M3 6h20M3 13h20M3 20h20"/></svg>
             </button>
         </div>
 
         <!-- in a game: bring the view back over the board after panning (handy on a phone) -->
-        <button id="btn-recenter" class="game-only" title="Center the view" aria-label="Center the view">
+        <button id="btn-recenter" class="game-only" title="Center the view" aria-label="Center the view" data-i18n-title="title.recenter" data-i18n-aria="aria.recenter">
             <svg viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="5.5"/><path d="M13 1v4M13 21v4M1 13h4M21 13h4"/><circle cx="13" cy="13" r="1.3" fill="currentColor" stroke="none"/></svg>
         </button>
 
         <!-- bottom: the wonder in front of you -->
         <section id="card">
-            <button class="nav" id="nav-prev" aria-label="Previous wonder">‹</button>
+            <button class="nav" id="nav-prev" aria-label="Previous wonder" data-i18n-aria="aria.prev">‹</button>
             <div class="card-body">
                 <div id="card-side"></div>
                 <h1 id="card-name"></h1>
@@ -73,9 +73,9 @@
                 <p id="card-line"></p>
                 <button id="card-play"></button>
             </div>
-            <button class="nav" id="nav-next" aria-label="Next wonder">›</button>
+            <button class="nav" id="nav-next" aria-label="Next wonder" data-i18n-aria="aria.next">›</button>
         </section>
-        <div id="hint">← → walk the table &nbsp;·&nbsp; Enter to step inside</div>
+        <div id="hint" data-i18n="hint">← → walk the table &nbsp;·&nbsp; Enter to step inside</div>
 
         <div id="status"></div>
         <div id="actions" hidden></div>
@@ -83,19 +83,19 @@
 
         <div id="rules" class="overlay" hidden>
             <article class="papyrus">
-                <button class="close" id="rules-close" aria-label="Close">×</button>
+                <button class="close" id="rules-close" aria-label="Close" data-i18n-aria="aria.close">×</button>
                 <img src="assets/pyramid-symbol.svg" alt="" class="sigil" id="rules-sigil">
                 <h2 id="rules-title">Pyramid</h2>
                 <div id="rules-text"></div>
-                <button class="more" id="rules-keywords">Keywords of the series</button>
+                <button class="more" id="rules-keywords" data-i18n="rules.keywords">Keywords of the series</button>
             </article>
         </div>
 
         <div id="keywords" class="overlay" hidden>
             <article class="papyrus">
-                <button class="close" id="keywords-close" aria-label="Close">×</button>
+                <button class="close" id="keywords-close" aria-label="Close" data-i18n-aria="aria.close">×</button>
                 <img src="assets/SevenWondersSymbol.svg" alt="" class="sigil">
-                <h2>Keywords</h2>
+                <h2 data-i18n="keywords.title">Keywords</h2>
                 <p class="note" id="keywords-note"></p>
                 <div id="keywords-list"></div>
             </article>
@@ -103,12 +103,12 @@
 
         <div id="arcade" class="overlay" hidden>
             <div class="banner">
-                <h2>Arcade</h2>
-                <p>Subscribe to Arcade and unlock all New Seven Wonders, 4-Player Mode and multiple difficulties.</p>
+                <h2 data-i18n="arcade.title">Arcade</h2>
+                <p data-i18n="arcade.blurb">Subscribe to Arcade and unlock all New Seven Wonders, 4-Player Mode and multiple difficulties.</p>
                 <div class="row">
-                    <a href="https://simonallmer.com/aboutarcade" target="_blank" rel="noopener">About Arcade</a>
-                    <a href="https://simonallmer.com/subscribe" target="_blank" rel="noopener">Subscribe</a>
-                    <button id="arcade-close">Not now</button>
+                    <a href="https://simonallmer.com/aboutarcade" target="_blank" rel="noopener" data-i18n="arcade.about">About Arcade</a>
+                    <a href="https://simonallmer.com/subscribe" target="_blank" rel="noopener" data-i18n="arcade.subscribe">Subscribe</a>
+                    <button id="arcade-close" data-i18n="arcade.notnow">Not now</button>
                 </div>
             </div>
         </div>
@@ -118,31 +118,31 @@
                 <h2 id="over-title"></h2>
                 <p id="over-text"></p>
                 <div class="row">
-                    <button id="over-again">Play again</button>
-                    <button id="over-leave">Back to the Exhibition</button>
+                    <button id="over-again" data-i18n="over.again">Play again</button>
+                    <button id="over-leave" data-i18n="over.leave">Back to the Exhibition</button>
                 </div>
             </div>
         </div>
 
         <div id="about" class="overlay" hidden>
             <article class="papyrus about">
-                <button class="close" id="about-close" aria-label="Close">×</button>
+                <button class="close" id="about-close" aria-label="Close" data-i18n-aria="aria.close">×</button>
                 <img src="assets/SevenWondersSymbol.svg" alt="" class="sigil">
                 <h2>Seven Wonders</h2>
-                <p class="note">A Series of Architectural Strategy</p>
-                <p>Seven Wonders has been conceived and cultivated by Simon Allmer since 2020: a growing cabinet of strategy games, each raised upon one of the great works of building. Every game stands entire and independent — yet all are cut from one grammar of movement, so that the hand which has learned one wonder finds the next already half-familiar. The visitor is warmly invited to walk the hall, take up whichever wonder draws the eye, and play.</p>
-                <h3>Free Play &amp; Arcade</h3>
+                <p class="note" data-i18n="about.subtitle">A Series of Architectural Strategy</p>
+                <p data-i18n="about.blurb">Seven Wonders has been conceived and cultivated by Simon Allmer since 2020: a growing cabinet of strategy games, each raised upon one of the great works of building. Every game stands entire and independent — yet all are cut from one grammar of movement, so that the hand which has learned one wonder finds the next already half-familiar. The visitor is warmly invited to walk the hall, take up whichever wonder draws the eye, and play.</p>
+                <h3 data-i18n="about.h3">Free Play &amp; Arcade</h3>
                 <table class="ledger">
-                    <thead><tr><th scope="col"></th><th scope="col">Free&nbsp;Play</th><th scope="col">Arcade</th></tr></thead>
+                    <thead><tr><th scope="col"></th><th scope="col" data-i18n="about.th.freeplay">Free&nbsp;Play</th><th scope="col" data-i18n="about.th.arcade">Arcade</th></tr></thead>
                     <tbody>
-                        <tr><td>The Seven Wonders <small>Pyramid · Gardens · Temple · Statue · Mausoleum · Colossus · Pharos</small></td><td class="y">✓</td><td class="y">✓</td></tr>
-                        <tr><td>The New Seven Wonders <small>Great Wall · Cathedral · Skyscraper · more to come</small></td><td class="n">✗</td><td class="y">✓</td></tr>
-                        <tr><td>Four-Player Mode</td><td class="n">✗</td><td class="y">✓</td></tr>
-                        <tr><td>Easy opponent</td><td class="y">✓</td><td class="y">✓</td></tr>
-                        <tr><td>Medium &amp; Hard opponents</td><td class="n">✗</td><td class="y">✓</td></tr>
+                        <tr><td><span data-i18n="about.row.seven">The Old Seven Wonders</span> <small data-i18n="about.row.seven.small">Pyramid · Gardens · Temple · Statue · Mausoleum · Colossus · Pharos</small></td><td class="y">✓</td><td class="y">✓</td></tr>
+                        <tr><td><span data-i18n="about.row.new">The New Seven Wonders</span> <small data-i18n="about.row.new.small">Great Wall · Colosseum · Library · Tower · Cathedral · Palace · Skyscraper</small></td><td class="n">✗</td><td class="y">✓</td></tr>
+                        <tr><td data-i18n="about.row.4p">Four-Player Mode</td><td class="n">✗</td><td class="y">✓</td></tr>
+                        <tr><td data-i18n="about.row.easy">Easy opponent</td><td class="y">✓</td><td class="y">✓</td></tr>
+                        <tr><td data-i18n="about.row.mediumhard">Medium &amp; Hard opponents</td><td class="n">✗</td><td class="y">✓</td></tr>
                     </tbody>
                 </table>
-                <p class="note">Admission to Free Play is free; Arcade opens the whole hall.</p>
+                <p class="note" data-i18n="about.note2">Admission to Free Play is free; Arcade opens the whole hall.</p>
             </article>
         </div>
 
@@ -150,8 +150,8 @@
             <h1>Seven Wonders</h1>
             <div id="intro-buttons">
                 <button id="intro-enter" class="ibtn gold" disabled>Preparing the hall…</button>
-                <button id="intro-about" class="ibtn alt">About</button>
-                <a id="intro-sa" class="ibtn alt" href="https://simonallmer.com">Back to Simon Allmer</a>
+                <button id="intro-about" class="ibtn alt" data-i18n="intro.about">About</button>
+                <a id="intro-sa" class="ibtn alt" href="https://simonallmer.com" data-i18n="intro.backsa">Back to SA</a>
             </div>
             <small>© 2020–2026 Simon Allmer Entertainment</small>
         </div>
