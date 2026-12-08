@@ -462,8 +462,8 @@ function applyQuality() {
     R.bloom.enabled = !low;
     perf.level = low ? 2 : 0;
     R.resize();
-    const b = $('#intro-quality');
-    if (b) { b.textContent = 'Graphics: ' + (low ? 'Low' : 'High'); b.setAttribute('aria-pressed', String(low)); }
+    const b = $('#btn-graphics');
+    if (b) { b.textContent = 'Graphics: ' + (low ? 'Low' : 'High'); b.classList.toggle('off', low); }
 }
 
 // ------------------------------------------------------------------ the walk around the table
@@ -608,7 +608,7 @@ function bindUI() {
         $('#about-close').onclick = () => closeAbout();
         $('#about').onclick = (e) => { if (e.target.id === 'about') closeAbout(); };
     }
-    if ($('#intro-quality')) $('#intro-quality').onclick = () => { settings.quality = settings.quality === 'low' ? 'high' : 'low'; save(); applyQuality(); sfx('tick'); };
+    if ($('#btn-graphics')) $('#btn-graphics').onclick = () => { settings.quality = settings.quality === 'low' ? 'high' : 'low'; save(); applyQuality(); sfx('tick'); };
     if ($('#langbar')) $('#langbar').querySelectorAll('button').forEach((b) => { b.onclick = () => setLang(b.dataset.lang); });
     applyQuality();
 
